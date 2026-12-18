@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDUlib</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d18;color:white;font-family:Arial,sans-serif}
+header{background:#21192d;padding:20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:26px;color:#e5c17d;font-weight:bold}
+main{max-width:900px;margin:auto;padding:18px 18px 100px}
+.page{display:none}.page.active{display:block}
+h2{color:#e5c17d}
+.hero{background:linear-gradient(135deg,#4b315f,#20182b);padding:25px;border-radius:20px;margin:15px 0}
+.hero h1{font-size:28px}
+.hero p{line-height:1.7;color:#e0d5eb}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 17px;font-weight:bold}
+.gold{background:#e5c17d;color:#21172b}
+.quote{background:#241b30;padding:17px;border-left:4px solid #e5c17d;border-radius:10px;margin:12px 0;color:#e9dff0}
+.search{width:100%;padding:14px;border:1px solid #58456b;border-radius:10px;background:#21192d;color:white;margin:15px 0}
+.books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.book{background:#21192d;border-radius:14px;padding:10px;cursor:pointer;transition:.2s}
+.book:hover{transform:translateY(-3px);border:1px solid #e5c17d}
+.cover{width:100%;height:210px;object-fit:contain;background:#30263b;border-radius:8px;display:block}
+.book h3{font-size:14px;margin:10px 0 5px}
+.book p{font-size:12px;color:#b9adc9;margin:0}
+.detail{background:#21192d;border:1px solid #59436c;border-radius:17px;padding:18px;margin-top:20px;line-height:1.7}
+.detail-cover{width:145px;height:210px;object-fit:contain;display:block;margin:auto;border-radius:8px}
+.detail h2{text-align:center}
+.detail h3{color:#e5c17d;margin-bottom:5px}
+.close{background:#493653;color:white;margin-left:8px}
+.profile{background:#21192d;border-radius:18px;padding:22px;text-align:center}
+.avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #e5c17d}
+.profile input,.profile textarea{width:100%;padding:13px;margin:10px 0;background:#171321;color:white;border:1px solid #57436a;border-radius:9px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#21192d;border-top:1px solid #493653;display:flex;justify-content:space-around;padding:12px;z-index:5}
+nav button{background:none;color:#c9bad9}
+nav button.active{color:#e5c17d}
+nav span{display:block;font-size:21px;margin-bottom:4px}
+@media(min-width:650px){.books{grid-template-columns:repeat(4,minmax(0,1fr))}.cover{height:230px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">EDUlib</div>
+ <small style="color:#c9bad9">ADABIYOT OLAMI</small>
+</header>
+
+<main>
+<section id="home" class="page active">
+ <div class="hero">
+  <h1>Kitoblar olamiga xush kelibsiz!</h1>
+  <p>Har bir kitob — yangi dunyo. Sevimli asarlaringiz, ularning qahramonlari va mazmuni bilan tanishing.</p>
+  <div style="font-size:70px;text-align:center">👦🏻📖</div>
+  <button class="gold" onclick="showPage('books')">Kitoblarni ko‘rish →</button>
+ </div>
+ <h2>Ilhomlantiruvchi fikrlar</h2>
+ <div class="quote">“Kitob — insonning eng yaqin do‘sti.”</div>
+ <div class="quote">“Mutolaa tafakkur eshiklarini ochadi.”</div>
+ <div class="quote">“Har bir sahifada yangi bir olam yashaydi.”</div>
+ <h2>Bizning kutubxonamiz</h2>
+ <p>10 ta mashhur badiiy asar va ularning qahramonlari bir joyda.</p>
+ <button class="gold" onclick="showPage('books')">Kutubxonaga o‘tish</button>
+</section>
+
+<section id="books" class="page">
+ <h2>Kitoblar kutubxonasi 📚</h2>
+ <p style="color:#c9bad9">Kitob muqovasini bosing va ichki ma’lumotlarini oching.</p>
+ <input class="search" id="search" placeholder="Kitob qidirish..." oninput="renderBooks()">
+ <div class="books" id="bookList"></div>
+ <div id="bookDetail"></div>
+</section>
+
+<section id="profile" class="page">
+ <h2>Mening profilim</h2>
+ <div class="profile">
+  <img class="avatar" id="avatar" alt="Profil rasmi">
+  <p style="color:#e5c17d">Profil rasmini yuklang</p>
+  <input type="file" accept="image/*" onchange="uploadPhoto(event)">
+  <input id="name" placeholder="Ism va familiya">
+  <textarea id="about" rows="4" placeholder="O‘zingiz haqingizda"></textarea>
+  <button class="gold" onclick="saveProfile()">Saqlash</button>
+  <p id="saved"></p>
+ </div>
+ <h2>Sevimli kitoblarim ❤️</h2>
+ <div class="books" id="favorites"></div>
+</section>
+</main>
+
+<nav>
+ <button class="active" onclick="showPage('home',this)"><span>⌂</span>Bosh sahifa</button>
+ <button onclick="showPage('books',this)"><span>📚</span>Kitoblar</button>
+ <button onclick="showPage('profile',this)"><span>👤</span>Profil</button>
+</nav>
+
+<script>
+const books=[
+{
+title:"Ikki eshik orasi",author:"O‘tkir Hoshimov",
+image:"https://hilolnashr.uz/image/cache/catalog/badiiy_adabiyot/ikki-eshik-orasida-oqtuvchi-web-550x550h.jpg",
+about:"Roman urush yillari va undan keyingi davrda insonlar boshidan kechirgan og‘ir sinovlar, mehr, sadoqat va hayot haqiqati haqida hikoya qiladi.",
+characters:"Robiya, Orif oqsoqol, Kimsan, Shomurod, Ra’no"
+},
+{
+title:"Dunyoning ishlari",author:"O‘tkir Hoshimov",
+image:"https://tovar.uz/images/company/444/tovar/110080/o_64d99246da988.jpg",
+about:"Ona mehri, bolalik xotiralari va insoniylik haqida ta’sirchan qissa.",
+characters:"Ona, muallif va turli hayotiy obrazlar"
+},
+{
+title:"Mehrobdan chayon",author:"Abdulla Qodiriy",
+image:"https://assets.asaxiy.uz/product/main_image/desktop/6a12ca43a2d0e.png.webp",
+about:"Tarixiy roman. Unda eski tuzumdagi adolatsizlik, muhabbat va inson qadr-qimmati tasvirlanadi.",
+characters:"Anvar, Ra’no, Solih mahdum, Abdurahmon"
+},
+{
+title:"Chinor",author:"Asqad Muxtor",
+image:"https://assets.asaxiy.uz/product/items/desktop/182be0c5cdcd5072bb1864cdee4d3d6e2023021616362845259u74IU875m8.jpg.webp",
+about:"Inson hayoti, avlodlar davomiyligi va jamiyat haqida falsafiy roman.",
+characters:"Ochil bobo, Akbarali va boshqa obrazlar"
+},
+{
+title:"Alkimyogar",author:"Paulo Koelo",
+image:"https://assets.asaxiy.uz/product/items/desktop/862e387aced00bfd58af90ceb31709da20251111183738102648nEy1j7bR5.jpg",
+about:"O‘z orzulari sari yo‘l olgan cho‘pon Santyagoning sarguzashtlari haqida falsafiy roman.",
+characters:"Santyago, Fotima, Alkimyogar, Melxisedek"
+},
+{
+title:"Sariq devni minib",author:"Xudoyberdi To‘xtaboyev",
+image:"https://assets.asaxiy.uz/product/main_image/desktop/65e1a73483f9e.jpg",
+about:"Hoshimjonning sehrli voqealar va kulgili sarguzashtlarga boy hayoti haqida qissa.",
+characters:"Hoshimjon, sehrli sariq dev va boshqa obrazlar"
+},
+{
+title:"Shum bola",author:"G‘afur G‘ulom",
+image:"https://assets.asaxiy.uz/product/main_image/desktop/64d9150d9fc43.jpg",
+about:"Sho‘x bolaning sarguzashtlari, kulgili voqealari va hayotiy kechinmalari haqida qissa.",
+characters:"Shum bola, Omon, Sariboy"
+},
+{
+title:"Kecha va kunduz",author:"Cho‘lpon",
+image:"https://assets.asaxiy.uz/product/items/desktop/3e731bbc1abcad562742e6083c228ae72023052514252353291KpOEd1dtey.jpg.webp",
+about:"XX asr boshidagi Turkiston hayoti, jamiyat va ayollar taqdiri haqida roman.",
+characters:"Zebi, Akbarali mingboshi, Razzoq so‘fi, Miryoqub"
+},
+{
+title:"Yulduzli tunlar",author:"Pirimqul Qodirov",
+image:"https://assets.asaxiy.uz/product/items/desktop/8f341f548a8ba32f33b5bf37592908362024020616184333910Qt0C7JmuKI.jpg.webp",
+about:"Zahiriddin Muhammad Bobur hayoti va tarixiy kurashlari haqida tarixiy roman.",
+characters:"Bobur, Xonzoda begim, Humoyun, Shayboniyxon"
+},
+{
+title:"Oq kema",author:"Chingiz Aytmatov",
+image:"https://assets.asaxiy.uz/product/items/desktop/5e15bc6f4bd96.jpg.webp",
+about:"Bolaning orzulari, tabiat, mehr va insoniylik haqida falsafiy qissa.",
+characters:"Bola, Mo‘min bobo, O‘rozqul"
+}
+];
+
+let favorites=JSON.parse(localStorage.getItem("edulib_favs")||"[]");
+
+function renderBooks(){
+ let q=document.getElementById("search").value.toLowerCase();
+ document.getElementById("bookList").innerHTML=books.map((b,i)=>({b,i}))
+ .filter(x=>(x.b.title+" "+x.b.author).toLowerCase().includes(q))
+ .map(x=>`
+ <div class="book" onclick="openBook(${x.i})">
+  <img class="cover" src="${x.b.image}" alt="${x.b.title}"
+   onerror="this.onerror=null;this.src='';this.alt='Muqova yuklanmadi';this.style.color='white';this.style.padding='15px'">
+  <h3>${x.b.title}</h3>
+  <p>${x.b.author}</p>
+ </div>`).join("");
+}
+
+function openBook(i){
+ let b=books[i];
+ document.getElementById("bookDetail").innerHTML=`
+ <div class="detail">
+ <button class="close" onclick="closeBook()">✕ Yopish</button>
+ <img class="detail-cover" src="${b.image}" alt="${b.title}"
+ onerror="this.style.display='none'">
+ <h2>${b.title}</h2>
+ <p style="text-align:center">${b.author}</p>
+ <h3>Asar haqida</h3>
+ <p>${b.about}</p>
+ <h3>Asar qahramonlari</h3>
+ <p>${b.characters}</p>
+ <button class="gold" onclick="toggleFavorite(${i})">
+ ${favorites.includes(i)?"❤️ Sevimlilardan olib tashlash":"♡ Sevimlilarga qo‘shish"}
+ </button>
+ </div>`;
+ document.getElementById("bookDetail").scrollIntoView({behavior:"smooth"});
+}
+
+function closeBook(){
+ document.getElementById("bookDetail").innerHTML="";
+}
+
+function toggleFavorite(i){
+ if(favorites.includes(i))favorites=favorites.filter(x=>x!==i);
+ else favorites.push(i);
+ localStorage.setItem("edulib_favs",JSON.stringify(favorites));
+ openBook(i);
+ renderFavorites();
+}
+
+function renderFavorites(){
+ document.getElementById("favorites").innerHTML=favorites.length?
+ favorites.map(i=>`
+ <div class="book" onclick="showPage('books');openBook(${i})">
+ <img class="cover" src="${books[i].image}" alt="${books[i].title}">
+ <h3>${books[i].title}</h3>
+ </div>`).join("")
+ :"<p>Hozircha sevimli kitoblar yo‘q.</p>";
+}
+
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ else document.querySelectorAll("nav button")[id==="home"?0:id==="books"?1:2].classList.add("active");
+ if(id==="profile")renderFavorites();
+ window.scrollTo(0,0);
+}
+
+function saveProfile(){
+ localStorage.setItem("edulib_name",document.getElementById("name").value);
+ localStorage.setItem("edulib_about",document.getElementById("about").value);
+ document.getElementById("saved").textContent="Ma’lumotlar saqlandi!";
+}
+
+function uploadPhoto(e){
+ let file=e.target.files[0];
+ if(!file)return;
+ let reader=new FileReader();
+ reader.onload=function(){
+ document.getElementById("avatar").src=reader.result;
+ try{localStorage.setItem("edulib_photo",reader.result)}
+ catch(err){alert("Rasm hajmi katta. Kichikroq rasm tanlang.")}
+ };
+ reader.readAsDataURL(file);
+}
+
+document.getElementById("name").value=localStorage.getItem("edulib_name")||"";
+document.getElementById("about").value=localStorage.getItem("edulib_about")||"";
+document.getElementById("avatar").src=localStorage.getItem("edulib_photo")||"https://www.w3schools.com/howto/img_avatar.png";
+
+renderBooks();
+renderFavorites();
+</script>
+</body>
+</html>
